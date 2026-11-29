@@ -12,20 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - name: Windows
-            os: windows-latest
-            build-type: RelWithDebInfo
-          - name: macOS
-            os: macos-latest
           - name: iOS
             os: macos-latest
             target: iOS
-          - name: Android32
-            os: ubuntu-latest
-            target: Android32
-          - name: Android64
-            os: ubuntu-latest
-            target: Android64
 
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
@@ -54,10 +43,3 @@ jobs:
         uses: geode-sdk/build-geode-mod/combine@main
         with:
           zstd: true
-          optimize-pngs: true
-        id: build
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: Build Output
-          path: ${{ steps.build.outputs.build-output }}
