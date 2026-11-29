@@ -44,6 +44,40 @@ using namespace geode::prelude;
 
 namespace jukebox {
 
+#ifdef GEODE_IS_IOS
+// iOS bindings have no address for LevelTools::getAudioFileName,
+// so the main level song file names are listed here instead.
+static std::string iosRobtopAudioFileName(int id) {
+    static const char* const names[] = {
+        "StereoMadness.mp3",
+        "BackOnTrack.mp3",
+        "Polargeist.mp3",
+        "DryOut.mp3",
+        "BaseAfterBase.mp3",
+        "CantLetGo.mp3",
+        "Jumper.mp3",
+        "TimeMachine.mp3",
+        "Cycles.mp3",
+        "xStep.mp3",
+        "Clutterfunk.mp3",
+        "TheoryOfEverything.mp3",
+        "Electroman.mp3",
+        "Clubstep.mp3",
+        "Electrodynamix.mp3",
+        "HexagonForce.mp3",
+        "BlastProcessing.mp3",
+        "TheoryOfEverything2.mp3",
+        "GeometricalDominator.mp3",
+        "Deadlocked.mp3",
+        "Fingerdash.mp3",
+        "Dash.mp3"
+    };
+    constexpr int count = static_cast<int>(sizeof(names) / sizeof(names[0]));
+    if (id < 0 || id >= count) { return ""; }
+    return names[id];
+}
+#endif
+
 std::optional<Nongs*> NongManager::getNongs(int songID) {
     if (!m_manifest.m_nongs.contains(songID)) { return std::nullopt; }
 
@@ -89,7 +123,12 @@ Result<Nongs*> NongManager::initSongID(SongInfoObject* obj, int id, bool robtop)
     if (!obj && robtop) { return Err("Critical. No song object for RobTop song"); }
 
     if (obj && robtop) {
+#ifdef GEODE_IS_IOS
+        std::string filename = iosRobtopAudioFileName(id);
+        if (filename.empty()) { return Err("Unknown RobTop song"); }
+#else
         std::string filename = LevelTools::getAudioFileName(id);
+#endif
         asp::fs::Path gdDir = asp::fs::Path(CCFileUtils::sharedFileUtils()->getWritablePath2().c_str());
         std::unique_ptr<Nongs> nongs = std::make_unique<Nongs>(Nongs {
             adjusted, LocalSong {
@@ -396,7 +435,9 @@ arc::Future<std::string> NongManager::getMultiAssetSizes(
 }
 
 void NongManager::refetchDefault(const int songID) {
+#ifndef GEODE_IS_IOS
     MusicDownloadManager::sharedState()->clearSong(songID);
+#endif
     MusicDownloadManager::sharedState()->getSongInfo(songID, true);
 }
 
